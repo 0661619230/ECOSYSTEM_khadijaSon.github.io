@@ -16,6 +16,16 @@ These are generated examples, not claims about personal interests or finished
 work. The site does not publish an age, school, precise location, or personal
 contact and social-media details. A parent reviews what is shared.
 
+## GitHub contribution activity
+
+<div align="center">
+  <a href="https://github.com/KhadijaSon">
+    <img src="public/assets/github-contribution-stats.svg" width="760" alt="Daily GitHub contribution activity for KhadijaSon" />
+  </a>
+</div>
+
+The chart is generated from GitHub's contribution calendar and refreshed daily.
+
 ## Family site
 
 The family website is managed by [Khadija Chahmoud](https://khadijachahmoud.github.io/).
