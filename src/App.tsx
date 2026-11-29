@@ -73,7 +73,7 @@ function EcoHeader({
       </div>
       <div className="header-side header-side-right">
         <a className="header-link github-link" href={PARENT_SITE_URL} target="_blank" rel="noreferrer" aria-label="Visit the family website"><House size={16} /><span>Family site</span></a>
-        <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><ThemeModeIcon className="header-logo-icon" /><span className="repository-label">KhadijaSon</span></a>
+        <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><Github size={16} /><span className="repository-label">Git repo</span></a>
         <a className="header-link github-link ecosystem-source-link" href="https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem" target="_blank" rel="noreferrer" aria-label="Open the ECO ecosystem repository"><ThemeModeIcon className="header-logo-icon" /><span className="ecosystem-label">ECO repo</span></a>
         <button className="icon-button toggle-button right-toggle" type="button" onClick={onToggleRight} aria-label="Toggle right sidebar" aria-expanded={rightOpen} title="Toggle right sidebar (Ctrl+M)">
           {rightOpen ? <PanelRightClose size={19} /> : <PanelRightOpen size={19} />}
