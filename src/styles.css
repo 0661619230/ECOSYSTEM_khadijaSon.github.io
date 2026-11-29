@@ -415,7 +415,7 @@ a { color: inherit; }
   .header-nav { display: none; }
   .header-side { gap: 0.25rem; }
   .header-side-right { gap: 0.2rem; }
-  .github-link { display: none; }
+  .header-side-right > .github-link { display: none; }
   .brand-label { font-size: 0.6rem; letter-spacing: 0; }
   .page-main { padding: 0 1rem 1rem; }
   .hero-section { height: auto; min-height: 0; align-items: flex-start; padding: 0.75rem 0 1rem; }
