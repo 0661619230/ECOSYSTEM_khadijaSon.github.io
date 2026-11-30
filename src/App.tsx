@@ -66,6 +66,7 @@ function EcoHeader({
         <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><ThemeModeIcon className="header-logo-icon" /><span className="repository-label">KhadijaSon</span></a>
         <nav className="header-nav" aria-label="Main navigation">
           <a href="/">Home</a>
+          <a href="/blog.html">Stories</a>
           <a href="/about.html">About</a>
           <a href="/timeline.html">Project ideas</a>
           <a href="/#ideas">Curiosity lab</a>

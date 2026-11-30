@@ -12,6 +12,12 @@ approved for sharing.
 - **Pattern puzzle** — find a repeating pattern and invent a new one.
 - **Question hunt** — explore a question with a book or parent-approved activity.
 
+## Stories
+
+[`blog.html`](./blog.html) contains original, general-purpose curiosity and
+learning activities with category browsing and individual article pages. It
+does not claim these activities are personal experiences or completed work.
+
 These are generated examples, not claims about personal interests or finished
 work. The site does not publish an age, school, precise location, or personal
 contact and social-media details. A parent reviews what is shared.
