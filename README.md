@@ -1,5 +1,9 @@
 # Curiosity Lab
 
+<p align="center">
+  <img src="public/assets/readme-banner.png" width="100%" alt="Curiosity Lab: A family-supported space with example prompts for building, puzzles, and new discoveries." />
+</p>
+
 A family-supported space with example prompts for building, puzzles, and new
 discoveries. The page uses sample content that can be replaced with projects
 approved for sharing.
