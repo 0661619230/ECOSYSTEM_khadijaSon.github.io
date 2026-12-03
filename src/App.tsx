@@ -16,6 +16,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Sun,
+  UserPlus,
   X,
 } from 'lucide-react';
 import profileAvatar from '../assets/KHADIJASON.png';
@@ -30,6 +31,7 @@ const ThreeBackground = lazy(() => import('./components/ThreeBackground'));
 const PARENT_SITE_URL = 'https://khadijachahmoud.github.io/';
 const PARENT_PROFILE_URL = 'https://github.com/KhadijaChahmoud';
 const PARENT_REPOSITORY_URL = 'https://github.com/KhadijaChahmoud/KhadijaChahmoud.github.io';
+const PROTECTED_USERS_URL = '/protectedUSERS_root_path_secure/';
 const SITE_TITLE = 'KhadijaSon | Curiosity Lab';
 
 function ThemeModeIcon({ className = '' }: { className?: string }) {
@@ -76,6 +78,7 @@ function EcoHeader({
         <a className="header-link github-link" href={PARENT_SITE_URL} target="_blank" rel="noreferrer" aria-label="Visit the family website"><House size={16} /><span>Family site</span></a>
         <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><Github size={16} /><span className="repository-label">Git repo</span></a>
         <a className="header-link github-link ecosystem-source-link" href="https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem" target="_blank" rel="noreferrer" aria-label="Open the ECO ecosystem repository"><ThemeModeIcon className="header-logo-icon" /><span className="ecosystem-label">ECO repo</span></a>
+        <a className="icon-button toggle-button" href={PROTECTED_USERS_URL} aria-label="Open family access" title="Family access"><UserPlus size={19} /></a>
         <button className="icon-button toggle-button right-toggle" type="button" onClick={onToggleRight} aria-label="Toggle right sidebar" aria-expanded={rightOpen} title="Toggle right sidebar (Ctrl+M)">
           {rightOpen ? <PanelRightClose size={19} /> : <PanelRightOpen size={19} />}
         </button>
