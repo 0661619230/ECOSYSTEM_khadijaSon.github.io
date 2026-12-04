@@ -24,6 +24,7 @@ import MusicPlayer from './components/MusicPlayer';
 import ContributionWeekEmbed from './components/ContributionWeekEmbed';
 import PwaInstallButton from './components/PwaInstallButton';
 import TimelinePage from './TimelinePage';
+import ProtectedUsersPage from './protectedUSERS_root_path_secure/ProtectedUsersPage';
 import { PUBLIC_PLAYLIST } from './music/playlist';
 
 const ThreeBackground = lazy(() => import('./components/ThreeBackground'));
@@ -31,6 +32,7 @@ const ThreeBackground = lazy(() => import('./components/ThreeBackground'));
 const PARENT_SITE_URL = 'https://khadijachahmoud.github.io/';
 const PARENT_PROFILE_URL = 'https://github.com/KhadijaChahmoud';
 const PARENT_REPOSITORY_URL = 'https://github.com/KhadijaChahmoud/KhadijaChahmoud.github.io';
+const SITE_REPOSITORY_URL = 'https://github.com/KhadijaSon/KhadijaSon.github.io';
 const PROTECTED_USERS_URL = '/protectedUSERS_root_path_secure/';
 const SITE_TITLE = 'KhadijaSon | Curiosity Lab';
 
@@ -65,7 +67,7 @@ function EcoHeader({
         <button className="icon-button toggle-button" type="button" onClick={onToggleLeft} aria-label="Toggle navigation" aria-expanded={leftOpen} title="Toggle navigation (Ctrl+B)">
           {leftOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}
         </button>
-        <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><ThemeModeIcon className="header-logo-icon" /><span className="repository-label">KhadijaSon</span></a>
+        <a className="header-link github-link repositories-link" href={SITE_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="Open the KhadijaSon repository"><ThemeModeIcon className="header-logo-icon" /><span className="repository-label">KhadijaSon</span></a>
         <nav className="header-nav" aria-label="Main navigation">
           <a href="/">Home</a>
           <a href="/blog.html">Stories</a>
@@ -76,7 +78,7 @@ function EcoHeader({
       </div>
       <div className="header-side header-side-right">
         <a className="header-link github-link" href={PARENT_SITE_URL} target="_blank" rel="noreferrer" aria-label="Visit the family website"><House size={16} /><span>Family site</span></a>
-        <a className="header-link github-link repositories-link" href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="View repositories for KhadijaSon"><Github size={16} /><span className="repository-label">Git repo</span></a>
+        <a className="header-link github-link repositories-link" href={SITE_REPOSITORY_URL} target="_blank" rel="noreferrer" aria-label="Open the KhadijaSon repository"><Github size={16} /><span className="repository-label">Git repo</span></a>
         <a className="header-link github-link ecosystem-source-link" href="https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem" target="_blank" rel="noreferrer" aria-label="Open the ECO ecosystem repository"><ThemeModeIcon className="header-logo-icon" /><span className="ecosystem-label">ECO repo</span></a>
         <a className="icon-button toggle-button" href={PROTECTED_USERS_URL} aria-label="Open family access" title="Family access"><UserPlus size={19} /></a>
         <button className="icon-button toggle-button right-toggle" type="button" onClick={onToggleRight} aria-label="Toggle right sidebar" aria-expanded={rightOpen} title="Toggle right sidebar (Ctrl+M)">
@@ -316,7 +318,7 @@ function EcoFooter({ onCloseSidebars }: { onCloseSidebars: () => void }) {
       <div className="footer-meta">
         <time dateTime={now.toISOString()}>{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
         <a href={PARENT_SITE_URL} target="_blank" rel="noreferrer">Family site</a>
-        <a href={PARENT_REPOSITORY_URL} target="_blank" rel="noreferrer">Project info</a>
+        <a href={SITE_REPOSITORY_URL} target="_blank" rel="noreferrer">Project info</a>
       </div>
     </footer>
   );
@@ -338,8 +340,9 @@ export default function App() {
   });
   const isAbout = pathname.endsWith('/about.html');
   const isTimeline = pathname.endsWith('/timeline.html');
+  const isProtectedUsers = pathname.startsWith(PROTECTED_USERS_URL);
   useEffect(() => {
-    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html']);
+    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html', PROTECTED_USERS_URL]);
     const handleNavigation = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -387,11 +390,13 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.title = isTimeline
-      ? `Project ideas | ${SITE_TITLE}`
-      : isAbout
-        ? `About | ${SITE_TITLE}`
-        : SITE_TITLE;
+    document.title = isProtectedUsers
+      ? `Protected Users | ${SITE_TITLE}`
+      : isTimeline
+        ? `Project ideas | ${SITE_TITLE}`
+        : isAbout
+          ? `About | ${SITE_TITLE}`
+          : SITE_TITLE;
     try {
       window.localStorage.setItem(ECO_STORAGE_KEYS.theme, theme);
       setEcoCookie(ECO_STORAGE_KEYS.cookieTheme, theme);
@@ -399,7 +404,7 @@ export default function App() {
     } catch {
       // The selected theme remains active for this page even if storage is disabled.
     }
-  }, [isAbout, isTimeline, theme]);
+  }, [isAbout, isProtectedUsers, isTimeline, theme]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -449,7 +454,7 @@ export default function App() {
         />
         <div className="main-container">
           <EcoLeftSidebar open={leftOpen} onClose={() => closeSidebar('left')} />
-          {isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
+          {isProtectedUsers ? <ProtectedUsersPage /> : isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
           <EcoRightSidebar
             open={rightOpen}
             onClose={() => closeSidebar('right')}

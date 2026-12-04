@@ -111,7 +111,10 @@ export default function ProtectedUsersPage() {
     }
   }
 
-  const loginUrl = API_BASE_URL ? `${API_BASE_URL}/auth/github` : '';
+  const protectedUsersUrl = new URL('/protectedUSERS_root_path_secure/', window.location.origin).toString();
+  const loginUrl = API_BASE_URL
+    ? `${API_BASE_URL}/auth/github?return_to=${encodeURIComponent(protectedUsersUrl)}&frontend_origin=${encodeURIComponent(window.location.origin)}`
+    : '';
 
   return (
     <main className="protected-users-page">
@@ -127,7 +130,13 @@ export default function ProtectedUsersPage() {
         </div>
 
         {authNotice && pageState !== 'signed-in' && (
-          <p className="protected-users-alert" role="alert">GitHub sign-in did not complete. Please try again.</p>
+          <p className="protected-users-alert" role="alert">
+            {authNotice === 'access_denied'
+              ? 'GitHub authorization was declined. Retry and approve the sign-in request to continue.'
+              : authNotice === 'account_not_allowed'
+                ? 'Use the KhadijaSon account or the parent account, KhadijaChahmoud, to sign in here.'
+                : 'GitHub sign-in did not complete. Please try again.'}
+          </p>
         )}
         {errorMessage && <p className="protected-users-alert" role="alert">{errorMessage}</p>}
         {pageState === 'loading' && <p className="protected-users-status" role="status">Checking your sign-in…</p>}

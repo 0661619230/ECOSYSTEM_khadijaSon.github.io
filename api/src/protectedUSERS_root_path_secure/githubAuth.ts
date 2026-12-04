@@ -6,12 +6,16 @@ const STATE_COOKIE = 'khadija_github_oauth_state';
 const SESSION_COOKIE = 'khadija_protected_user_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const STATE_MAX_AGE_SECONDS = 10 * 60;
+const ALLOWED_GITHUB_LOGINS = new Set(['khadijason', 'khadijachahmoud']);
+const SITE_FRONTEND_ORIGIN = 'https://khadijason.github.io';
+const PARENT_FRONTEND_ORIGIN = 'https://khadijachahmoud.github.io';
 
 type OAuthConfiguration = {
   clientId: string;
   clientSecret: string;
   callbackUrl: URL;
   frontendUrl: URL;
+  frontendUrls: URL[];
 };
 
 type AuthDatabase = {
@@ -33,6 +37,44 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+function useSecureCookies(): boolean {
+  return process.env.GITHUB_CALLBACK_URL?.trim().startsWith('https://') ?? false;
+}
+
+export function resolveFrontendUrl(origin: string | null, frontendUrls: URL[], defaultFrontendUrl: URL): URL | null {
+  if (origin === null) return defaultFrontendUrl;
+  try {
+    const requestedUrl = new URL(origin);
+    if (requestedUrl.origin !== origin || requestedUrl.pathname !== '/' || requestedUrl.search || requestedUrl.hash) {
+      return null;
+    }
+    return frontendUrls.find((frontendUrl) => frontendUrl.origin === requestedUrl.origin) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function makeOAuthState(frontendUrl: URL): string {
+  const encodedOrigin = Buffer.from(frontendUrl.origin).toString('base64url');
+  return `${randomBytes(32).toString('hex')}.${encodedOrigin}`;
+}
+
+function frontendUrlFromOAuthState(state: string, configuration: OAuthConfiguration): URL | null {
+  const separator = state.indexOf('.');
+  if (separator < 1) return null;
+  const encodedOrigin = state.slice(separator + 1);
+  try {
+    const origin = Buffer.from(encodedOrigin, 'base64url').toString('utf8');
+    return resolveFrontendUrl(origin, configuration.frontendUrls, configuration.frontendUrl);
+  } catch {
+    return null;
+  }
+}
+
+export function isAllowedGitHubLogin(login: string): boolean {
+  return ALLOWED_GITHUB_LOGINS.has(login.trim().toLowerCase());
+}
+
 function readOAuthConfiguration(): OAuthConfiguration | null {
   const clientId = process.env.GITHUB_CLIENT_ID?.trim();
   const clientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
@@ -42,26 +84,33 @@ function readOAuthConfiguration(): OAuthConfiguration | null {
 
   const callbackUrl = new URL(callbackValue);
   const frontendUrl = new URL(frontendValue);
-  if (!['http:', 'https:'].includes(callbackUrl.protocol) || !['http:', 'https:'].includes(frontendUrl.protocol)) {
+  const additionalFrontendUrls = (process.env.FRONTEND_URLS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .map((value) => new URL(value));
+  const frontendUrls = [
+    frontendUrl,
+    new URL(SITE_FRONTEND_ORIGIN),
+    new URL(PARENT_FRONTEND_ORIGIN),
+    ...additionalFrontendUrls,
+  ];
+  if (!['http:', 'https:'].includes(callbackUrl.protocol)
+    || frontendUrls.some((url) => !['http:', 'https:'].includes(url.protocol))) {
     throw new Error('GitHub callback and frontend URLs must use HTTP or HTTPS.');
   }
   if (callbackUrl.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(callbackUrl.hostname)) {
     throw new Error('The GitHub callback URL must use HTTPS outside local development.');
   }
-  return { clientId, clientSecret, callbackUrl, frontendUrl };
+  return { clientId, clientSecret, callbackUrl, frontendUrl, frontendUrls };
 }
 
-function useSecureCookies(): boolean {
-  return process.env.FRONTEND_URL?.trim().startsWith('https://') ?? false;
+function makeStateCookie(state: string, maxAge: number, secure: boolean): string {
+  const secureAttribute = secure ? '; Secure' : '';
+  return `${STATE_COOKIE}=${state}; Path=/auth/github/callback; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secureAttribute}`;
 }
 
-function makeStateCookie(state: string, maxAge: number): string {
-  const secure = useSecureCookies() ? '; Secure' : '';
-  return `${STATE_COOKIE}=${state}; Path=/auth/github/callback; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
-}
-
-function makeSessionCookie(token: string, maxAge: number): string {
-  const secure = useSecureCookies();
+function makeSessionCookie(token: string, maxAge: number, secure: boolean): string {
   const sameSite = secure ? 'None' : 'Lax';
   const secureAttribute = secure ? '; Secure' : '';
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secureAttribute}`;
@@ -97,14 +146,14 @@ function sendJson(response: ServerResponse, status: number, payload: unknown, he
   response.end(JSON.stringify(payload));
 }
 
-function protectedUsersUrl(configuration: OAuthConfiguration, authStatus?: string): string {
-  const url = new URL('/protectedUSERS_root_path_secure/', configuration.frontendUrl);
+function protectedUsersUrl(frontendUrl: URL, authStatus?: string): string {
+  const url = new URL('/protectedUSERS_root_path_secure/', frontendUrl);
   if (authStatus) url.searchParams.set('auth', authStatus);
   return url.toString();
 }
 
-function clearStateCookie(): string {
-  return makeStateCookie('', 0);
+function clearStateCookie(configuration: OAuthConfiguration): string {
+  return makeStateCookie('', 0, configuration.callbackUrl.protocol === 'https:');
 }
 
 function clearSessionCookie(): string {
@@ -141,20 +190,33 @@ function parseGitHubProfile(value: unknown): GitHubProfilePayload | null {
   };
 }
 
-export function startGitHubLogin(response: ServerResponse): void {
+export function startGitHubLogin(request: IncomingMessage, response: ServerResponse): void {
   const configuration = readOAuthConfiguration();
   if (!configuration) {
     sendJson(response, 503, { error: 'GitHub sign-in is not configured on this API.' });
     return;
   }
 
-  const state = randomBytes(32).toString('hex');
+  const requestUrl = new URL(request.url ?? '/', configuration.callbackUrl);
+  const frontendUrl = resolveFrontendUrl(
+    requestUrl.searchParams.get('frontend_origin'),
+    configuration.frontendUrls,
+    configuration.frontendUrl,
+  );
+  if (!frontendUrl) {
+    sendJson(response, 400, { error: 'The requested frontend is not allowed.' });
+    return;
+  }
+
+  const state = makeOAuthState(frontendUrl);
   const authorizationUrl = new URL('https://github.com/login/oauth/authorize');
   authorizationUrl.searchParams.set('client_id', configuration.clientId);
   authorizationUrl.searchParams.set('redirect_uri', configuration.callbackUrl.toString());
   authorizationUrl.searchParams.set('scope', 'read:user');
   authorizationUrl.searchParams.set('state', state);
-  redirect(response, authorizationUrl.toString(), [makeStateCookie(state, STATE_MAX_AGE_SECONDS)]);
+  redirect(response, authorizationUrl.toString(), [
+    makeStateCookie(state, STATE_MAX_AGE_SECONDS, configuration.callbackUrl.protocol === 'https:'),
+  ]);
 }
 
 export async function completeGitHubLogin(
@@ -171,14 +233,23 @@ export async function completeGitHubLogin(
   const callbackUrl = new URL(request.url ?? '/', configuration.callbackUrl);
   const state = callbackUrl.searchParams.get('state');
   const savedState = readCookie(request, STATE_COOKIE);
-  if (!isValidOAuthState(savedState, state)) {
-    redirect(response, protectedUsersUrl(configuration, 'invalid_state'), [clearStateCookie()]);
+  if (!isValidOAuthState(savedState, state) || !state) {
+    redirect(response, protectedUsersUrl(configuration.frontendUrl, 'invalid_state'), [clearStateCookie(configuration)]);
+    return;
+  }
+
+  const frontendUrl = frontendUrlFromOAuthState(state, configuration);
+  if (!frontendUrl) {
+    redirect(response, protectedUsersUrl(configuration.frontendUrl, 'invalid_state'), [clearStateCookie(configuration)]);
     return;
   }
 
   const code = callbackUrl.searchParams.get('code');
   if (!code || callbackUrl.searchParams.has('error')) {
-    redirect(response, protectedUsersUrl(configuration, 'github_cancelled'), [clearStateCookie()]);
+    const authStatus = callbackUrl.searchParams.get('error') === 'access_denied'
+      ? 'access_denied'
+      : 'github_cancelled';
+    redirect(response, protectedUsersUrl(frontendUrl, authStatus), [clearStateCookie(configuration)]);
     return;
   }
 
@@ -198,7 +269,7 @@ export async function completeGitHubLogin(
   });
   if (!tokenResponse.ok) {
     console.error(`GitHub token exchange failed with status ${tokenResponse.status}.`);
-    redirect(response, protectedUsersUrl(configuration, 'github_login_failed'), [clearStateCookie()]);
+    redirect(response, protectedUsersUrl(frontendUrl, 'github_login_failed'), [clearStateCookie(configuration)]);
     return;
   }
 
@@ -208,7 +279,7 @@ export async function completeGitHubLogin(
     : null;
   if (!accessToken) {
     console.error('GitHub token exchange did not return an access token.');
-    redirect(response, protectedUsersUrl(configuration, 'github_login_failed'), [clearStateCookie()]);
+    redirect(response, protectedUsersUrl(frontendUrl, 'github_login_failed'), [clearStateCookie(configuration)]);
     return;
   }
 
@@ -222,14 +293,19 @@ export async function completeGitHubLogin(
   });
   if (!profileResponse.ok) {
     console.error(`GitHub profile request failed with status ${profileResponse.status}.`);
-    redirect(response, protectedUsersUrl(configuration, 'github_login_failed'), [clearStateCookie()]);
+    redirect(response, protectedUsersUrl(frontendUrl, 'github_login_failed'), [clearStateCookie(configuration)]);
     return;
   }
 
   const profile = parseGitHubProfile(await profileResponse.json());
   if (!profile) {
     console.error('GitHub returned an invalid user profile.');
-    redirect(response, protectedUsersUrl(configuration, 'github_login_failed'), [clearStateCookie()]);
+    redirect(response, protectedUsersUrl(frontendUrl, 'github_login_failed'), [clearStateCookie(configuration)]);
+    return;
+  }
+
+  if (!isAllowedGitHubLogin(profile.login)) {
+    redirect(response, protectedUsersUrl(frontendUrl, 'account_not_allowed'), [clearStateCookie(configuration)]);
     return;
   }
 
@@ -247,9 +323,9 @@ export async function completeGitHubLogin(
   const sessionToken = randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000);
   await database.createSession(user.id, hashSessionToken(sessionToken), expiresAt);
-  redirect(response, protectedUsersUrl(configuration), [
-    clearStateCookie(),
-    makeSessionCookie(sessionToken, SESSION_MAX_AGE_SECONDS),
+  redirect(response, protectedUsersUrl(frontendUrl), [
+    clearStateCookie(configuration),
+    makeSessionCookie(sessionToken, SESSION_MAX_AGE_SECONDS, configuration.callbackUrl.protocol === 'https:'),
   ]);
 }
 

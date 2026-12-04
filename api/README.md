@@ -28,11 +28,13 @@ The API stores the GitHub account ID, username, available profile name/email, av
 To see a registered user in MongoDB Atlas, open the cluster's **Browse Collections** view, select the database named in `DATABASE_URL`, and open `protected_users`. A record appears after that user's first successful sign-in. Session hashes are in the separate `protected_user_sessions` collection.
 
 The protected-users HTML/JavaScript is necessarily public because the frontend is static. User data is protected by the API session check, not by hiding the page or its source files.
+For this site, only the `KhadijaSon` and `KhadijaChahmoud` GitHub accounts can create a session.
 
 ## Production setup
 
 - Host the API on a Node.js service; GitHub Pages only hosts the frontend.
-- Configure the API host's `DATABASE_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL`, `FRONTEND_URL`, and `ALLOWED_ORIGINS` environment variables. Do not put database credentials or the GitHub client secret in frontend variables or source control.
+- Configure the API host's `DATABASE_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL`, and `FRONTEND_URL`. This site's and its parent's origins are built in; optional `FRONTEND_URLS` adds other approved frontends. `ALLOWED_ORIGINS` may list further CORS origins. Do not put database credentials or the GitHub client secret in frontend variables or source control.
+- The protected-users page sends its own origin when it starts sign-in. The API only accepts its built-in origins, `FRONTEND_URL`, and origins in `FRONTEND_URLS`, then returns to the initiating site. The GitHub OAuth App callback URL remains the API callback endpoint; it is not the GitHub Pages URL.
 - Set the frontend build variable `VITE_API_BASE_URL` to the API's HTTPS origin.
 - Set the GitHub OAuth App callback URL to the API callback endpoint, for example `https://api.example.com/auth/github/callback`.
 - For PostgreSQL, set `DATABASE_URL` to a PostgreSQL connection string and run `npm --prefix api run db:migrate:postgres`. MongoDB uses `npm --prefix api run db:push:mongodb`.
