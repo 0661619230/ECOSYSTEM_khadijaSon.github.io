@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hashSessionToken, isValidOAuthState } from './githubAuth.js';
+import {
+  hashSessionToken,
+  isAllowedGitHubLogin,
+  isValidOAuthState,
+  resolveFrontendUrl,
+} from './githubAuth.js';
 
 test('OAuth state must match the browser cookie exactly', () => {
   const state = 'a'.repeat(64);
@@ -16,4 +21,21 @@ test('session tokens are stored as deterministic SHA-256 hashes, not raw values'
   assert.equal(hash, hashSessionToken(token));
   assert.equal(hash.length, 64);
   assert.notEqual(hash, token);
+});
+
+test('OAuth frontend selection only accepts configured origins', () => {
+  const parent = new URL('https://khadijachahmoud.github.io');
+  const son = new URL('https://khadijason.github.io');
+  const allowedFrontends = [parent, son];
+
+  assert.equal(resolveFrontendUrl(null, allowedFrontends, parent), parent);
+  assert.equal(resolveFrontendUrl(son.origin, allowedFrontends, parent), son);
+  assert.equal(resolveFrontendUrl('https://attacker.example', allowedFrontends, parent), null);
+  assert.equal(resolveFrontendUrl(`${son.origin}/path`, allowedFrontends, parent), null);
+});
+
+test('only the son and parent GitHub accounts are accepted', () => {
+  assert.equal(isAllowedGitHubLogin('KhadijaSon'), true);
+  assert.equal(isAllowedGitHubLogin('KhadijaChahmoud'), true);
+  assert.equal(isAllowedGitHubLogin('somebody-else'), false);
 });

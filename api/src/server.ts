@@ -25,10 +25,12 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const allowedOrigins = new Set(
-  (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .map((origin) => origin.toLowerCase())
+  [
+    ...(process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173').split(','),
+    'https://khadijason.github.io',
+    'https://khadijachahmoud.github.io',
+  ]
+    .map((origin) => origin.trim().toLowerCase())
     .filter(Boolean),
 );
 
@@ -67,7 +69,7 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       sendJson(response, 405, { error: 'Method not allowed.' });
       return;
     }
-    startGitHubLogin(response);
+    startGitHubLogin(request, response);
     return;
   }
   if (pathname === '/auth/github/callback') {
