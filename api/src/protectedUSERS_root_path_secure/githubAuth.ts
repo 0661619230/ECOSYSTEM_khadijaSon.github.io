@@ -6,7 +6,7 @@ const STATE_COOKIE = 'khadija_github_oauth_state';
 const SESSION_COOKIE = 'khadija_protected_user_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const STATE_MAX_AGE_SECONDS = 10 * 60;
-const ALLOWED_GITHUB_LOGINS = new Set(['khadijason', 'khadijachahmoud']);
+const ALLOWED_GITHUB_LOGINS = new Set(['khadijadaughter', 'khadijason', 'khadijachahmoud']);
 const SITE_FRONTEND_ORIGIN = 'https://khadijason.github.io';
 const PARENT_FRONTEND_ORIGIN = 'https://khadijachahmoud.github.io';
 

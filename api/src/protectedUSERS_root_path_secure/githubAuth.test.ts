@@ -34,7 +34,8 @@ test('OAuth frontend selection only accepts configured origins', () => {
   assert.equal(resolveFrontendUrl(`${son.origin}/path`, allowedFrontends, parent), null);
 });
 
-test('only the son and parent GitHub accounts are accepted', () => {
+test('all family GitHub accounts are accepted', () => {
+  assert.equal(isAllowedGitHubLogin('KhadijaDaughter'), true);
   assert.equal(isAllowedGitHubLogin('KhadijaSon'), true);
   assert.equal(isAllowedGitHubLogin('KhadijaChahmoud'), true);
   assert.equal(isAllowedGitHubLogin('somebody-else'), false);

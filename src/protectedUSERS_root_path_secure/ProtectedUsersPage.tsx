@@ -134,7 +134,7 @@ export default function ProtectedUsersPage() {
             {authNotice === 'access_denied'
               ? 'GitHub authorization was declined. Retry and approve the sign-in request to continue.'
               : authNotice === 'account_not_allowed'
-                ? 'Use the KhadijaSon account or the parent account, KhadijaChahmoud, to sign in here.'
+                ? 'Use KhadijaDaughter, KhadijaSon, or the parent account, KhadijaChahmoud, to sign in here.'
                 : 'GitHub sign-in did not complete. Please try again.'}
           </p>
         )}
