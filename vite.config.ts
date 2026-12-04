@@ -23,7 +23,6 @@ export default defineConfig({
         about: resolve(projectRoot, 'about.html'),
         timeline: resolve(projectRoot, 'timeline.html'),
         blog: resolve(projectRoot, 'blog.html'),
-        protectedUsers: resolve(projectRoot, 'protectedUSERS_root_path_secure/index.html'),
       },
     },
   },
