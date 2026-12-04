@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eco-client-pwa-v2';
+const CACHE_NAME = 'eco-client-pwa-v3';
 const CACHE_PREFIX = 'eco-client-pwa-';
 const LEGACY_CACHE_PREFIXES = ['eco-origin-shell-', 'noa-world-origin-shell-'];
 const SHELL = [
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: 'reload' });
         if (response.ok) {
           try {
             const cache = await caches.open(CACHE_NAME);
