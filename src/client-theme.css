@@ -424,19 +424,20 @@
   .page-main > .listen-section {
     width: 100%;
     max-width: 1718px;
-    height: 510px;
+    height: auto;
     min-height: 510px;
-    max-height: 510px;
-    flex: 0 0 510px;
+    max-height: none;
+    flex: 0 0 auto;
   }
   .page-main > .listen-section { padding: 0; }
   .page-main > .listen-section > .listen-card {
     width: 100%;
     max-width: none;
-    height: 510px;
+    height: auto;
     min-height: 510px;
-    max-height: 510px;
+    max-height: none;
   }
+  .page-main > #contact-section { min-height: 510px; }
   .page-main > .language-showcase { gap: 0.25rem; padding: 0.5rem 1rem; }
   .page-main > .language-showcase .section-heading {
     width: min(100%, 850px);
